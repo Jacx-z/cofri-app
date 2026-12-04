@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- La invitación va después del «#»: el navegador no la manda al
+       servidor y los buscadores no la ven. -->
+  <meta name="robots" content="noindex">
+  <title>Invitación a un hogar en Cofri</title>
+  <link rel="icon" type="image/png" href="../favicon.png">
+  <style>
+    :root { color-scheme: light dark; --acento: #2e7d5b; }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      max-width: 34rem; margin: 0 auto; padding: 2rem 1.25rem 3rem;
+      line-height: 1.55;
+    }
+    header { display: flex; align-items: center; gap: .9rem; }
+    header img { width: 56px; height: 56px; border-radius: 14px; }
+    h1 { font-size: 1.45rem; margin: 0; }
+    .sub { margin: .1rem 0 0; opacity: .75; }
+    .boton {
+      display: block; text-align: center; margin: 1.25rem 0 .4rem;
+      padding: .95rem 1rem; border-radius: 999px; font-weight: 600;
+      font-size: 1.05rem; text-decoration: none;
+    }
+    .principal { background: var(--acento); color: #fff; }
+    .secundario { border: 2px solid var(--acento); color: var(--acento); }
+    .nota { font-size: .9rem; opacity: .75; text-align: center; margin: 0; }
+    .codigo { font-family: monospace; letter-spacing: .15em; }
+    [hidden] { display: none !important; }
+    a { color: var(--acento); }
+  </style>
+</head>
+<body>
+  <header>
+    <img src="../icons/Icon-192.png" alt="">
+    <div>
+      <h1>Te invitaron a un hogar</h1>
+      <p class="sub">Cofri · finanzas del hogar</p>
+    </div>
+  </header>
+
+  <div id="invitacion" hidden>
+    <p>Únete para ver y registrar los gastos de la casa junto a los demás.
+      La invitación <span class="codigo" id="codigo"></span> sirve una sola
+      vez.</p>
+
+    <div id="android" hidden>
+      <a class="boton principal" id="abrir-app" href="#">Abrir en la app Cofri</a>
+      <p class="nota">¿No la tienes? Al tocar el botón te lleva a descargarla.
+        Después de instalarla, vuelve a tocar el enlace de la invitación.</p>
+    </div>
+
+    <a class="boton secundario" id="abrir-web" href="../">Usar en el navegador</a>
+    <p class="nota">Sin instalar nada, también en el computador.</p>
+  </div>
+
+  <div id="sin-invitacion" hidden>
+    <p>Este enlace no trae una invitación completa. Pídele a quien te invitó
+      que te la mande de nuevo desde Cofri: Nube del hogar → «Invitar a otro
+      miembro» → «Compartir».</p>
+    <p><a href="../descargar/">Descargar Cofri</a></p>
+  </div>
+
+  <script>
+    (function () {
+      var datos = location.hash.replace(/^#/, '');
+      var campos = new URLSearchParams(datos);
+      var completa = campos.get('p') && campos.get('k') && campos.get('c');
+      if (!completa) {
+        document.getElementById('sin-invitacion').hidden = false;
+        return;
+      }
+      document.getElementById('invitacion').hidden = false;
+      document.getElementById('codigo').textContent = campos.get('c');
+
+      // La versión web lee la invitación de #unirse?… al abrir (después del
+      // «#»: tampoco va al servidor).
+      document.getElementById('abrir-web').href =
+        '../#unirse?' + datos;
+
+      if (/Android/i.test(navigator.userAgent)) {
+        document.getElementById('android').hidden = false;
+        // Abre Cofri con cofri:hogar?…; si no está instalada, Chrome va a la
+        // página de descarga.
+        var descarga = new URL('../descargar/', location.href).href;
+        document.getElementById('abrir-app').href =
+          'intent:hogar?' + datos +
+          '#Intent;scheme=cofri;package=app.homefinance;' +
+          'S.browser_fallback_url=' + encodeURIComponent(descarga) + ';end';
+      }
+    })();
+  </script>
+</body>
+</html>
