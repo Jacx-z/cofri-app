@@ -48,8 +48,12 @@
 
     <div id="android" hidden>
       <a class="boton principal" id="abrir-app" href="#">Abrir en la app Cofri</a>
-      <p class="nota">¿No la tienes? Al tocar el botón te lleva a descargarla.
-        Después de instalarla, vuelve a tocar el enlace de la invitación.</p>
+      <p class="nota">Si no tienes Cofri, el mismo botón la descarga.</p>
+      <a class="boton secundario" id="descargar-app" href="#">No tengo Cofri: descargarla</a>
+      <p class="nota">Cuando termine, abre el archivo descargado e instálala.
+        Luego vuelve a esta página y toca <strong>Abrir en la app
+        Cofri</strong>. Si el teléfono avisa que la app no viene de Google
+        Play, elige instalar de todas formas.</p>
     </div>
 
     <a class="boton secundario" id="abrir-web" href="../">Usar en el navegador</a>
@@ -82,13 +86,18 @@
 
       if (/Android/i.test(navigator.userAgent)) {
         document.getElementById('android').hidden = false;
-        // Abre Cofri con cofri:hogar?…; si no está instalada, Chrome va a la
-        // página de descarga.
-        var descarga = new URL('../descargar/', location.href).href;
+        // El APK de la última versión publicada (Releases de cofri-app).
+        var apk = 'https://github.com/Jacx-z/cofri-app/releases/latest/download/Cofri.apk';
+        document.getElementById('descargar-app').href = apk;
+        // Abre Cofri con cofri:hogar?…; si no está instalada, Chrome
+        // descarga el APK directamente. Esta página queda abierta para
+        // volver a tocar el botón después de instalarla.
         document.getElementById('abrir-app').href =
           'intent:hogar?' + datos +
           '#Intent;scheme=cofri;package=app.homefinance;' +
-          'S.browser_fallback_url=' + encodeURIComponent(descarga) + ';end';
+          'S.browser_fallback_url=' + encodeURIComponent(apk) + ';end';
+      } else {
+        document.getElementById('abrir-web').className = 'boton principal';
       }
     })();
   </script>
